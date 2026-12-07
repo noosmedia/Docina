@@ -1,5 +1,5 @@
 // Dokumentenliste: Alle, Ordner, Favoriten, Zuletzt, Schlagwort, Ohne Ordner, Fehler, Papierkorb
-import { api, esc, icon, toast, confirmDialog, debounce, attachGlow, hydrateIcons, fmtSize } from '../ui.js';
+import { api, esc, icon, toast, confirmDialog, debounce, hydrateIcons, fmtSize } from '../ui.js';
 import { store, local, setLocal } from '../store.js';
 import { viewControl } from '../viewctl.js';
 import { folderById, childrenOf, deepCount, pathOf, newFolder, folderMenu, editFolder, refreshFolders } from '../folders.js';
@@ -79,7 +79,6 @@ export async function render(page, { name, args, query }) {
   hydrateIcons(page);
   const grid = page.querySelector('[data-grid]');
   vc.attach(grid);
-  attachGlow(page);
   setBarContext({ trash: isTrash });
 
   const params = (offset, limit) => {
@@ -125,6 +124,8 @@ export async function render(page, { name, args, query }) {
       vc.attach(grid);
       grid.innerHTML = listHead(st.sort, st.order) + st.items.map((d) => docCard(d, { trash: isTrash })).join('');
       grid.classList.toggle('selecting', Selection.ids.size > 0);
+      // Einblenden nur beim ersten Aufbau – beim Live-Aktualisieren sollen die Kacheln ruhig stehen bleiben
+      if (st.drawnOnce) grid.classList.add('calm'); else st.drawnOnce = true;
     }
     page.querySelector('[data-more-box]').hidden = st.items.length >= st.total;
     hydrateIcons(grid);
@@ -165,7 +166,10 @@ export async function render(page, { name, args, query }) {
     else if (a === 'sub') newFolder(folder.id);
     else if (a === 'fmenu') { const r = e.target.closest('[data-a]').getBoundingClientRect(); folderMenu(folder, r.left - 160, r.bottom + 6); }
     else if (a === 'order') { st.order = st.order === 'asc' ? 'desc' : 'asc'; setLocal(`order.${key}`, st.order); updateOrderBtn(); load(); }
-    else if (a === 'selall') Selection.set(st.items.map((d) => d.id));
+    else if (a === 'selall') {
+      // zweiter Klick: sind schon alle ausgewählt, wird die Auswahl aufgehoben
+      if (allSelected()) Selection.clear(); else selectAll();
+    }
     else if (a === 'more') load(false);
     else if (a === 'exportall') exportDialog({ all: true, label: `Alle ${st.total} Dokumente` });
     else if (a === 'empty') {
@@ -196,9 +200,23 @@ export async function render(page, { name, args, query }) {
   const io = new IntersectionObserver((en) => { if (en[0].isIntersecting && st.items.length < st.total && !loading) load(false); }, { root: view, rootMargin: '600px' });
   io.observe(page.querySelector('[data-sentinel]'));
 
+  // Alle passenden Dokumente auswählen – auch die noch nicht nachgeladenen (Kennungen in Blöcken vom Server holen)
+  const allSelected = () => st.total > 0 && Selection.ids.size >= st.total && st.items.every((d) => Selection.has(d.id));
+  async function selectAll() {
+    if (st.items.length >= st.total) { Selection.set(st.items.map((d) => d.id)); return; }
+    try {
+      const ids = [];
+      for (let off = 0; off < st.total; off += 1000) {
+        const r = await api('/api/documents?' + params(off, 1000));
+        r.items.forEach((d) => ids.push(d.id));
+        if (r.items.length < 1000) break;
+      }
+      Selection.set(ids);
+    } catch (e) { toast(e.message, 'error'); }
+  }
   // Strg+A: alle auswählen
   const onKey = (e) => {
-    if (e.ctrlKey && e.key.toLowerCase() === 'a' && !e.target.closest('input, textarea') && !document.querySelector('.modal-back, .viewer:not([hidden])')) { e.preventDefault(); Selection.set(st.items.map((d) => d.id)); }
+    if (e.ctrlKey && e.key.toLowerCase() === 'a' && !e.target.closest('input, textarea') && !document.querySelector('.modal-back, .viewer:not([hidden])')) { e.preventDefault(); selectAll(); }
   };
   document.addEventListener('keydown', onKey);
 
@@ -213,7 +231,7 @@ export async function render(page, { name, args, query }) {
       const d = await api('/api/documents/' + ev.id);
       st.items[i] = d; store.docCache.set(d.id, d);
       const card = grid.querySelector(`.dcard[data-id="${d.id}"]`);
-      if (card) { card.outerHTML = docCard(d, { trash: isTrash }); hydrateIcons(grid); fillTextPreviews(grid); }
+      if (card) { grid.classList.add('calm'); card.outerHTML = docCard(d, { trash: isTrash }); hydrateIcons(grid); fillTextPreviews(grid); }
     } catch { /* egal */ }
   };
   const onFolders = () => {

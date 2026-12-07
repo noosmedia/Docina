@@ -321,24 +321,6 @@ export function countUp(node, to, ms = 1200) {
   requestAnimationFrame(step);
 }
 
-// Lichteffekt, der dem Mauszeiger folgt
-export function attachGlow(root) {
-  root.addEventListener('pointermove', (e) => {
-    const t = e.target.closest('.tile, .ftile');
-    if (!t) return;
-    const r = t.getBoundingClientRect();
-    t.style.setProperty('--mx', `${e.clientX - r.left}px`);
-    t.style.setProperty('--my', `${e.clientY - r.top}px`);
-    const rx = ((e.clientY - r.top) / r.height - 0.5) * -6;
-    const ry = ((e.clientX - r.left) / r.width - 0.5) * 6;
-    t.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-6px)`;
-  });
-  root.addEventListener('pointerout', (e) => {
-    const t = e.target.closest('.tile, .ftile');
-    if (t && !t.contains(e.relatedTarget)) t.style.transform = '';
-  });
-}
-
 export function rangeFill(input) {
   const upd = () => input.style.setProperty('--p', `${(input.value - input.min) / (input.max - input.min) * 100}%`);
   input.addEventListener('input', upd);

@@ -1,5 +1,5 @@
 // Übersicht: Begrüßung, animierte Kennzahlen, Diagramme, Bereiche, zuletzt hinzugefügt, Favoriten
-import { api, esc, icon, countUp, fmtSize, attachGlow, hydrateIcons } from '../ui.js';
+import { api, esc, icon, countUp, fmtSize, hydrateIcons } from '../ui.js';
 import { store } from '../store.js';
 import { childrenOf, deepCount, newFolder, folderMenu } from '../folders.js';
 import { docCard, bindGrid, fillTextPreviews, setBarContext } from '../docs.js';
@@ -117,7 +117,6 @@ export async function render(page) {
   });
   fillTextPreviews(page);
   setBarContext({ trash: false });
-  attachGlow(page);
 
   page.addEventListener('click', (e) => {
     const a = e.target.closest('[data-a]')?.dataset.a;
