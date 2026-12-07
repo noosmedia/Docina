@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b1446"/>
+      <stop offset="1" stop-color="#0a0f24"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".45" cy=".45" r=".55">
+      <stop offset="0" stop-color="#a78bfa" stop-opacity=".45"/>
+      <stop offset=".6" stop-color="#22d3ee" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="back1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5e62"/><stop offset="1" stop-color="#ffb347"/></linearGradient>
+    <linearGradient id="back2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12d6a0"/><stop offset="1" stop-color="#3b82f6"/></linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe3ff"/></linearGradient>
+    <linearGradient id="lens" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#ec4899"/></linearGradient>
+    <filter id="neon" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity=".45"/></filter>
+  </defs>
+  <rect width="128" height="128" rx="30" fill="url(#bg)"/>
+  <circle cx="58" cy="58" r="52" fill="url(#glow)"/>
+  <!-- hintere Blätter -->
+  <rect x="26" y="26" width="52" height="66" rx="8" fill="url(#back1)" transform="rotate(-14 52 59)" opacity=".9"/>
+  <rect x="44" y="22" width="52" height="66" rx="8" fill="url(#back2)" transform="rotate(10 70 55)" opacity=".9"/>
+  <!-- vorderes Blatt -->
+  <g filter="url(#shadow)">
+    <path d="M36 28 h36 l14 14 v52 a6 6 0 0 1 -6 6 h-44 a6 6 0 0 1 -6 -6 v-60 a6 6 0 0 1 6 -6z" fill="url(#paper)"/>
+    <path d="M72 28 v10 a4 4 0 0 0 4 4 h10z" fill="#c7cdf7"/>
+  </g>
+  <rect x="40" y="44" width="22" height="5" rx="2.5" fill="url(#line)"/>
+  <rect x="40" y="55" width="36" height="4" rx="2" fill="#c3c6e6"/>
+  <rect x="40" y="64" width="30" height="4" rx="2" fill="#c3c6e6"/>
+  <rect x="40" y="73" width="34" height="4" rx="2" fill="#c3c6e6"/>
+  <rect x="40" y="82" width="20" height="4" rx="2" fill="#c3c6e6"/>
+  <!-- Scan-Linie -->
+  <rect x="32" y="60" width="58" height="3" rx="1.5" fill="#22d3ee" opacity=".9" filter="url(#neon)"/>
+  <rect x="32" y="60.5" width="58" height="2" rx="1" fill="#a5f3fc"/>
+  <!-- Lupe -->
+  <g>
+    <circle cx="86" cy="84" r="17" fill="none" stroke="url(#lens)" stroke-width="10" opacity=".6" filter="url(#neon)"/>
+    <circle cx="86" cy="84" r="17" fill="#0e0c26" fill-opacity=".55" stroke="url(#lens)" stroke-width="7"/>
+    <path d="M98.5 96.5 L110 108" stroke="url(#lens)" stroke-width="9" stroke-linecap="round"/>
+    <path d="M78 80 a9 9 0 0 1 9 -6" stroke="#ffffff" stroke-opacity=".75" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </g>
+  <!-- Funkeln -->
+  <path d="M104 14 l3 6.5 l6.5 3 l-6.5 3 l-3 6.5 l-3 -6.5 l-6.5 -3 l6.5 -3 z" fill="#f0abfc"/>
+</svg>

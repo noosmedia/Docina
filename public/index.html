@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="de" data-theme="aurora">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Docina</title>
+  <meta name="color-scheme" content="dark">
+  <script>try{var m=JSON.parse(localStorage.getItem("docina.mode")||"null");if(m)document.documentElement.dataset.mode=m;var t=JSON.parse(localStorage.getItem("docina.theme")||"null");if(t)document.documentElement.dataset.theme=t;if(JSON.parse(localStorage.getItem("docina.sidebar.collapsed")||"false"))document.documentElement.classList.add("side-collapsed")}catch(e){}</script>
+  <meta name="theme-color" content="#0a0918">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/app.css">
+  <script type="module" src="/js/main.js"></script>
+</head>
+<body>
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div class="shell">
+    <nav class="sidebar" aria-label="Hauptnavigation">
+      <div class="side-head">
+        <a class="brand" href="#/" aria-label="Docina Übersicht">
+          <span class="brand-mark"><img src="/icon.svg" alt=""></span>
+          <span class="brand-name">docina</span>
+        </a>
+        <button class="side-toggle" id="side-toggle" title="Seitenleiste ein-/ausklappen (Strg+B)"><i data-icon="chev"></i></button>
+      </div>
+      <div class="side-scroll">
+        <div class="nav-links">
+          <a href="#/" data-nav="home" data-tip-side="Übersicht" style="--c1:#a78bfa;--c2:#22d3ee"><i data-icon="home"></i><span>Übersicht</span></a>
+          <a href="#/docs" data-nav="docs" data-tip-side="Alle Dokumente" style="--c1:#6366f1;--c2:#ec4899" data-drop-folder=""><i data-icon="files"></i><span>Alle Dokumente</span><b class="side-count" id="cnt-all"></b></a>
+          <a href="#/favorites" data-nav="favorites" data-tip-side="Favoriten" style="--c1:#fbbf24;--c2:#f97316"><i data-icon="star"></i><span>Favoriten</span><b class="side-count" id="cnt-fav"></b></a>
+          <a href="#/recent" data-nav="recent" data-tip-side="Zuletzt hinzugefügt" style="--c1:#12d6a0;--c2:#22d3ee"><i data-icon="clock"></i><span>Zuletzt hinzugefügt</span></a>
+        </div>
+
+        <div class="side-section">
+          <div class="side-title"><span>Bereiche &amp; Ordner</span>
+            <button class="mini-btn" id="new-root-folder" title="Neuen Ordner anlegen"><i data-icon="plus"></i></button></div>
+          <div class="ftree" id="folder-tree" role="tree"></div>
+        </div>
+
+        <div class="side-section" id="tag-section">
+          <div class="side-title"><span>Schlagworte</span></div>
+          <div class="tag-cloud" id="tag-list"></div>
+        </div>
+      </div>
+      <div class="nav-bottom">
+        <a href="#/trash" data-nav="trash" data-tip-side="Papierkorb" style="--c1:#fb7185;--c2:#f97316"><i data-icon="trash"></i><span>Papierkorb</span><b class="side-count" id="cnt-trash"></b></a>
+        <a href="#/settings" data-nav="settings" data-tip-side="Einstellungen" style="--c1:#a78bfa;--c2:#22d3ee"><i data-icon="settings"></i><span>Einstellungen</span></a>
+        <div class="clock" id="clock"></div>
+      </div>
+    </nav>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="searchbox" id="searchbox">
+          <i data-icon="search" class="sb-icon"></i>
+          <input id="search" type="search" placeholder="In allen Dokumenten suchen …" autocomplete="off" spellcheck="false" aria-label="Volltextsuche">
+          <kbd class="sb-kbd">Strg K</kbd>
+          <div class="search-pop" id="search-pop" hidden></div>
+        </div>
+        <div class="top-actions">
+          <button class="queue-btn" id="queue-btn" hidden title="Verarbeitung anzeigen">
+            <svg viewBox="0 0 36 36" class="qring"><circle cx="18" cy="18" r="15" class="qr-bg"/><circle cx="18" cy="18" r="15" class="qr-fg" id="qr-fg"/></svg>
+            <i data-icon="scan"></i><span class="q-n" id="queue-n">0</span>
+          </button>
+          <button class="btn primary import-btn" id="import-btn"><i data-icon="upload"></i><span>Importieren</span></button>
+          <button class="icon-btn" id="mode-btn" title="Helles Design einschalten"><i data-icon="sun"></i></button>
+          <button class="icon-btn" id="full-btn" title="Vollbild (F11)"><i data-icon="expand"></i></button>
+        </div>
+      </header>
+      <main id="view" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <!-- Dokumentansicht -->
+  <section class="viewer" id="viewer" hidden aria-label="Dokumentansicht"></section>
+
+  <!-- Ablegen von Dateien aus dem Dateimanager -->
+  <div class="drop-overlay" id="drop-overlay" hidden>
+    <div class="do-box">
+      <div class="do-icon"><i data-icon="upload"></i></div>
+      <h2>Loslassen zum Importieren</h2>
+      <p id="drop-target">Dateien und ganze Ordner werden übernommen und per Texterkennung durchsuchbar gemacht.</p>
+    </div>
+  </div>
+
+  <!-- Auswahlleiste -->
+  <div class="selectbar" id="selectbar" hidden></div>
+
+  <div id="modal-root"></div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+</body>
+</html>

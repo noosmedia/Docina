@@ -1,0 +1,15 @@
+[Unit]
+Description=Docina – Dokumentenzentrale (Server)
+After=default.target
+
+[Service]
+Type=simple
+WorkingDirectory=@DIR@
+ExecStart=@NODE@ --no-warnings @DIR@/server/index.js
+Restart=on-failure
+RestartSec=2
+StandardOutput=append:%h/.cache/docina/server.log
+StandardError=append:%h/.cache/docina/server.log
+
+[Install]
+WantedBy=default.target
