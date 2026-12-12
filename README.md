@@ -17,6 +17,15 @@ Docina öffnet ein eigenes Programmfenster (GTK + WebKit, `bin/docina-app.py`) u
 Der Server läuft als Benutzerdienst `docina.service` (systemd, Port 7790, nur vom eigenen Rechner erreichbar).
 Zustand: `systemctl --user status docina`.
 
+## Darstellung
+
+Über die Palette neben „Importieren“ oder unter **Einstellungen → Darstellung** wählst du Farbwelt, Helligkeit, Panorama und Ansichtsgröße.
+Die Schnellwahl bietet 80, 90, 100, 110 und 120 Prozent. Mit **Strg und Plus** oder **Strg und Minus** sind Stufen von 70 bis 150 Prozent möglich.
+**Strg+0** stellt die ursprüngliche Größe wieder her. Ohne Strg steuern Plus, Minus und 0 weiterhin die Dokumentansicht.
+
+Die Übersicht zeigt bis zu acht Dokumentjahre mit Einträgen oder die Importe der letzten zwölf Monate.
+Bei mehr als acht Hauptordnern öffnet „Alle anzeigen“ die vollständige Liste. Die Bereichssuche berücksichtigt auch eingeklappte Bereiche.
+
 ## Was Docina kann
 
 | Bereich | Funktionen |
@@ -27,9 +36,9 @@ Zustand: `systemctl --user status docina`.
 | **Ansehen** | PDF-Ansicht mit Seitenübersicht · **alle Suchwörter farbig hervorgehoben** (jedes Wort eigene Farbe) · springt direkt an die Fundstelle · Weiter/Zurück durch alle Treffer · Suche im Dokument · Zoom, an Breite anpassen · erkannten Text anzeigen · zwischen Dokumenten blättern |
 | **Ordner** | Bereiche und Unterordner anlegen, umbenennen, einfärben, verschieben (auch per Ziehen im Baum), löschen (Dokumente gehen in den Papierkorb, Struktur wird beim Wiederherstellen neu angelegt) |
 | **Dokumente** | Umbenennen, verschieben (Ziehen auf Ordner), Schlagworte, Favoriten, Notizen, Dokumentdatum · Mehrfachauswahl mit Sammelaktionen · Papierkorb · Texterkennung erneut ausführen · im Standardprogramm öffnen/drucken |
-| **Ansichten** | Kachelansicht mit einstellbarer Kachelgröße · Listenansicht mit sortierbaren Spalten · Sortierung, Filter nach Dateityp und Titel · Übersichtsseite mit animierten Zahlen und Diagrammen |
+| **Ansichten** | Kachelansicht mit einstellbarer Kachelgröße · Listenansicht mit sortierbaren Spalten · Sortierung, Filter nach Dateityp und Titel · Übersicht mit Bereichssuche, Dokumentjahren, monatlichen Importen und OCR-Status |
 | **Export** | Einzelne Dokumente, Auswahl, ganze Ordner oder alles · als einzelne Dateien oder ZIP · mit Ordnerstruktur · durchsuchbare PDFs oder Originale |
-| **Allgemein** | 5 Farbwelten · hell, dunkel, wie System · animierter Hintergrund (abschaltbar) · einklappbare Seitenleiste |
+| **Allgemein** | 12 Farbwelten · hell, dunkel, wie System · optionales Bergpanorama · abschaltbare Animationen · einklappbare Seitenleiste |
 
 ## Tastenkürzel
 

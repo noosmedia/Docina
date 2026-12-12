@@ -4,11 +4,8 @@ import { store, saveSettings } from '../store.js';
 import { pickFolderDialog, pathOf, refreshFolders, COLORS } from '../folders.js';
 import { exportDialog } from '../docs.js';
 
-const THEMES = [
-  ['aurora', 'Aurora', 'linear-gradient(120deg,#8b5cf6,#22d3ee)'], ['sunset', 'Sonnenuntergang', 'linear-gradient(120deg,#fb7185,#fbbf24)'],
-  ['ozean', 'Ozean', 'linear-gradient(120deg,#06b6d4,#34d399)'], ['smaragd', 'Smaragd', 'linear-gradient(120deg,#10b981,#a3e635)'],
-  ['mitternacht', 'Mitternacht', 'linear-gradient(120deg,#312e81,#60a5fa)'],
-];
+import { appearanceOptions } from '../appearance.js';
+
 const LANGS = { deu: 'Deutsch', eng: 'Englisch', fra: 'Französisch', ita: 'Italienisch', spa: 'Spanisch', nld: 'Niederländisch', pol: 'Polnisch', tur: 'Türkisch' };
 
 export async function render(page) {
@@ -21,13 +18,11 @@ export async function render(page) {
   const tool = (ok, name) => ok ? `<span class="tool-ok">${icon('check')} ${name}</span>` : `<span class="tool-bad">${icon('x')} ${name} fehlt</span>`;
 
   page.innerHTML = `
-    <div class="page-head" style="--c1:#a78bfa;--c2:#22d3ee"><div><h1><span class="hicon">${icon('settings')}</span><span>Einstellungen</span></h1><div class="sub">Docina an deine Wünsche anpassen</div></div></div>
+    <div class="page-head" style="--c1:var(--action);--c2:var(--accent-1)"><div><h1><span class="hicon">${icon('settings')}</span><span>Einstellungen</span></h1><div class="sub">Docina an deine Wünsche anpassen</div></div></div>
     <div class="settings-grid stagger">
       <div class="card">
         <h3>${icon('palette')} Darstellung</h3>
-        <div class="theme-grid">${THEMES.map(([k, l, g]) => `<button class="theme-opt ${s.theme === k ? 'on' : ''}" data-theme="${k}"><div class="sw3" style="background:${g}"></div>${l}</button>`).join('')}</div>
-        <div class="setting-row"><div><div class="t">Helligkeit</div><div class="d">Dunkel, hell oder wie das System</div></div>
-          <div class="tabs" data-mode>${[['dark', 'Dunkel'], ['light', 'Hell'], ['system', 'System']].map(([k, l]) => `<button class="${s.mode === k ? 'active' : ''}" data-v="${k}">${l}</button>`).join('')}</div></div>
+        ${appearanceOptions()}
         <div class="setting-row"><div><div class="t">Animationen</div><div class="d">Bewegter Hintergrund, eingeblendete Kacheln und Diagramme</div></div>${sw('animations', s.animations !== false)}</div>
         <div class="setting-row"><div><div class="t">Dein Name</div><div class="d">Für die Begrüßung auf der Übersicht</div></div><input class="input" style="width:200px" data-name value="${esc(s.userName || '')}" placeholder="z. B. Alex"></div>
       </div>
@@ -94,7 +89,7 @@ export async function render(page) {
   hydrateIcons(page);
 
   const save = async (patch, msg = 'Gespeichert') => {
-    try { store.settings = await saveSettings(patch); toast(msg); window.dispatchEvent(new Event('docina:apply-settings')); } catch (e) { toast(e.message, 'error'); }
+    try { await saveSettings(patch); toast(msg); } catch (e) { toast(e.message, 'error'); }
   };
   page.querySelectorAll('[data-s]').forEach((i) => i.addEventListener('change', () => {
     const k = i.dataset.s;
@@ -103,16 +98,6 @@ export async function render(page) {
       save({ inbox: { enabled: i.checked } }, i.checked ? 'Eingangsordner wird überwacht' : 'Eingangsordner ausgeschaltet');
     } else save({ [k]: i.checked });
   }));
-  page.querySelectorAll('[data-theme]').forEach((b) => b.addEventListener('click', () => {
-    page.querySelectorAll('[data-theme]').forEach((x) => x.classList.toggle('on', x === b));
-    save({ theme: b.dataset.theme }, 'Farbwelt geändert');
-  }));
-  page.querySelector('[data-mode]').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-v]');
-    if (!b) return;
-    page.querySelectorAll('[data-mode] button').forEach((x) => x.classList.toggle('active', x === b));
-    save({ mode: b.dataset.v }, 'Helligkeit geändert');
-  });
   page.querySelector('[data-name]').addEventListener('change', (e) => save({ userName: e.target.value.trim() }));
   page.querySelectorAll('[data-lang]').forEach((c) => c.addEventListener('change', () => {
     const langs = [...page.querySelectorAll('[data-lang]:checked')].map((x) => x.dataset.lang);

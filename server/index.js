@@ -117,9 +117,13 @@ route('GET', '/api/state', (req, res) => {
 });
 route('PUT', '/api/settings', async (req, res) => {
   const b = await readJson(req);
-  const allowed = ['theme', 'mode', 'animations', 'ocr', 'ocrLangs', 'ocrMode', 'ocrPsm', 'pdfa', 'rotate', 'deskew', 'skipDuplicates', 'keepOriginals', 'inbox', 'userName'];
+  const allowed = ['theme', 'mode', 'zoom', 'panorama', 'animations', 'ocr', 'ocrLangs', 'ocrMode', 'ocrPsm', 'pdfa', 'rotate', 'deskew', 'skipDuplicates', 'keepOriginals', 'inbox', 'userName'];
   const patch = {};
   for (const k of allowed) if (b[k] !== undefined) patch[k] = b[k];
+  if ('zoom' in patch && (!Number.isInteger(patch.zoom) || patch.zoom < 70 || patch.zoom > 150))
+    return fail(res, 400, 'Ansichtsgröße muss zwischen 70 und 150 Prozent liegen.');
+  if ('panorama' in patch && typeof patch.panorama !== 'boolean')
+    return fail(res, 400, 'Ungültige Panorama-Einstellung.');
   if (patch.inbox?.path) patch.inbox.path = path.resolve(expandHome(patch.inbox.path));
   const s = saveSettings(patch);
   if (patch.inbox) startInbox();

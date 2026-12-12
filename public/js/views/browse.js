@@ -58,10 +58,10 @@ export async function render(page, { name, args, query }) {
         ${name === 'errors' ? `<button class="btn primary" data-a="retry">${icon('refresh')} Alle erneut versuchen</button>` : ''}
       </div>
     </div>
-    ${folder ? `<div class="ftiles stagger" data-subs style="margin-bottom:22px">${subs.map((f) => `<div class="ftile" data-c="${esc(f.color)}" data-fid="${f.id}" data-drop-folder="${f.id}" style="min-height:104px">
+    ${folder ? `<div class="ftiles stagger" data-subs style="margin-bottom:22px">${subs.map((f) => `<div class="ftile" data-c="${esc(f.color)}" data-fid="${f.id}" data-drop-folder="${f.id}">
         <span class="ft-more" data-more>${icon('more')}</span><span class="ft-ic">${icon('folder')}</span>
-        <div><div class="ft-name" style="margin-top:8px">${esc(f.name)}</div><div class="ft-meta">${deepCount(f.id)} ${deepCount(f.id) === 1 ? 'Dokument' : 'Dokumente'}</div></div></div>`).join('')}
-      <button class="ftile new" data-a="sub" style="min-height:104px"><span class="ft-ic">${icon('folder-plus')}</span><b>Unterordner</b></button></div>` : ''}
+        <div><div class="ft-name">${esc(f.name)}</div><div class="ft-meta">${deepCount(f.id)} ${deepCount(f.id) === 1 ? 'Dokument' : 'Dokumente'}</div></div></div>`).join('')}
+      <button class="ftile new" data-a="sub"><span class="ft-ic">${icon('folder-plus')}</span><b>Unterordner</b></button></div>` : ''}
     <div class="toolbar" data-toolbar>
       <div class="chips" data-kinds></div>
       ${folder && subs.length ? `<label class="check" style="font-size:13px;margin-left:6px"><input type="checkbox" data-deep ${st.deep ? 'checked' : ''}> mit Unterordnern</label>` : ''}

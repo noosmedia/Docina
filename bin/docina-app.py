@@ -121,7 +121,17 @@ def main():
         # externe Links aus der Oberfläche werden über on_policy im normalen Browser geöffnet
         ws.set_javascript_can_open_windows_automatically(True)
         ws.set_enable_back_forward_navigation_gestures(False)
-        view = WebKit2.WebView.new_with_settings(ws)
+        manager = WebKit2.UserContentManager()
+        manager.register_script_message_handler("docinaZoom")
+        view = WebKit2.WebView.new_with_user_content_manager(manager)
+        view.set_settings(ws)
+
+        def on_zoom(manager, result):
+            value = result.get_js_value()
+            if value.is_number() and 70 <= value.to_double() <= 150:
+                view.set_zoom_level(value.to_double() / 100)
+
+        manager.connect("script-message-received::docinaZoom", on_zoom)
         view.set_background_color(Gdk.RGBA(0.03, 0.02, 0.1, 1))
 
         def open_external(uri):

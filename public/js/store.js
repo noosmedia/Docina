@@ -8,9 +8,17 @@ export const store = {
   tags: [],
 };
 
-export async function saveSettings(patch) {
-  store.settings = await api('/api/settings', { method: 'PUT', body: patch });
-  return store.settings;
+// Schnelle Eingaben in Reihenfolge speichern, damit eine späte Antwort
+// keine neuere Farb- oder Zoomwahl rückgängig macht.
+let writing = Promise.resolve();
+export function saveSettings(patch) {
+  const next = writing.then(async () => {
+    store.settings = await api('/api/settings', { method: 'PUT', body: patch });
+    window.dispatchEvent(new Event('docina:apply-settings'));
+    return store.settings;
+  });
+  writing = next.catch(() => {});
+  return next;
 }
 
 export function local(key, fallback) {

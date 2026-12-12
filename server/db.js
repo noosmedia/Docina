@@ -55,7 +55,7 @@ export function tx(fn) {
 
 // ---------------------------------------------------------------- Einstellungen
 export const DEFAULTS = {
-  theme: 'aurora', mode: 'dark', animations: true,
+  theme: 'aurora', mode: 'dark', animations: true, zoom: 100, panorama: true,
   ocr: true, ocrLangs: ['deu', 'eng'], ocrMode: 'skip', ocrPsm: '6', pdfa: true, rotate: true, deskew: true,
   skipDuplicates: true, keepOriginals: true,
   inbox: { enabled: false, path: '', folderId: null },

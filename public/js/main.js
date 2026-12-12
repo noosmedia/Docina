@@ -1,6 +1,7 @@
 // Docina – Start der Oberfläche, Navigation, Hintergrund, Suche, Live-Aktualisierung
 import { api, hydrateIcons, $, $$, toast, esc, icon, debounce, el, fmtDate } from './ui.js';
 import { store, setLocal } from './store.js';
+import { initAppearance, syncAppearance } from './appearance.js';
 import { initControls, applyMode, Controls } from './controls.js';
 import { initTree, initFolderDrops, refreshFolders, renderTree, renderTags, folderById, pathOf } from './folders.js';
 import { openViewer, closeViewer, isViewerOpen } from './viewer.js';
@@ -16,13 +17,15 @@ const routes = { '': home, home, docs: browse, favorites: browse, recent: browse
 let cleanup = null;
 let navToken = 0;
 
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+motion.addEventListener('change', () => applySettings());
 export function applySettings() {
   const s = store.settings;
   document.documentElement.dataset.theme = s.theme || 'aurora';
   setLocal('theme', s.theme || 'aurora');
-  document.documentElement.classList.toggle('no-anim', s.animations === false);
+  document.documentElement.classList.toggle('no-anim', s.animations === false || motion.matches);
   applyMode();
-  background.refreshColors();
+  syncAppearance();
 }
 
 let current = { mod: home, ctx: { name: 'home', args: [], query: new URLSearchParams() } };
@@ -45,7 +48,7 @@ async function navigate() {
   renderTree(); renderTags();
   if (name !== 'search') $('#search').value = '';
   current = { mod, ctx: { name: navName, args: rest.map(decodeURIComponent), query: new URLSearchParams(queryPart || '') } };
-  if (document.startViewTransition && store.settings.animations !== false) document.startViewTransition(() => renderCurrent(true));
+  if (document.startViewTransition && !document.documentElement.classList.contains('no-anim')) document.startViewTransition(() => renderCurrent(true));
   else renderCurrent(true);
 }
 
@@ -93,62 +96,6 @@ const refreshCounts = debounce(async () => {
     store.stats = s;
   } catch { /* egal */ }
 }, 400);
-
-// ---------------------------------------------------------------- Animierter Hintergrund (wie Medina)
-const background = (() => {
-  const canvas = $('#bg');
-  const ctx = canvas.getContext('2d');
-  let w = 0, h = 0, colors = [], bgColor = '#07061a', last = 0, light = false;
-  const blobs = Array.from({ length: 5 }, (_, i) => ({ x: Math.random(), y: Math.random(), r: 0.35 + Math.random() * 0.3, sx: (Math.random() - 0.5) * 0.00004, sy: (Math.random() - 0.5) * 0.00004, ph: Math.random() * 6.28, c: i % 4 }));
-  // schwebende „Papierfetzen“ statt Sterne – passend zu Dokumenten
-  const flakes = Array.from({ length: 26 }, () => ({ x: Math.random(), y: Math.random(), s: 3 + Math.random() * 6, r: Math.random() * 6.28, vr: (Math.random() - .5) * .0004, vy: .000006 + Math.random() * .00001, a: .05 + Math.random() * .1 }));
-  function resize() { w = canvas.width = Math.round(innerWidth * 0.5); h = canvas.height = Math.round(innerHeight * 0.5); }
-  function refreshColors() {
-    const cs = getComputedStyle(document.documentElement);
-    colors = ['--blob-1', '--blob-2', '--blob-3', '--blob-4'].map((v) => cs.getPropertyValue(v).trim() || '#6d28d9');
-    bgColor = getComputedStyle(document.body).backgroundColor || '#07061a';
-    light = document.documentElement.dataset.mode === 'light';
-    draw(performance.now(), true);
-  }
-  const hexA = (hex, a) => { const m = /^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(hex); return m ? `rgba(${parseInt(m[1], 16)},${parseInt(m[2], 16)},${parseInt(m[3], 16)},${a})` : `rgba(109,40,217,${a})`; };
-  function draw(t, force) {
-    if (!force && t - last < 33) return;
-    const dt = Math.min(120, t - last);
-    last = t;
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = bgColor; ctx.fillRect(0, 0, w, h);
-    ctx.globalCompositeOperation = light ? 'source-over' : 'lighter';
-    const k = light ? 0.5 : 1;
-    for (const b of blobs) {
-      b.x += b.sx * dt; b.y += b.sy * dt;
-      if (b.x < -0.1 || b.x > 1.1) b.sx *= -1;
-      if (b.y < -0.1 || b.y > 1.1) b.sy *= -1;
-      const R = Math.max(w, h) * b.r * (1 + Math.sin(t / 4000 + b.ph) * 0.12);
-      const g = ctx.createRadialGradient(b.x * w, b.y * h, 0, b.x * w, b.y * h, R);
-      g.addColorStop(0, hexA(colors[b.c], 0.42 * k)); g.addColorStop(0.5, hexA(colors[b.c], 0.12 * k)); g.addColorStop(1, hexA(colors[b.c], 0));
-      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-    }
-    ctx.globalCompositeOperation = 'source-over';
-    for (const f of flakes) {
-      f.y -= f.vy * dt; f.r += f.vr * dt;
-      if (f.y < -0.05) { f.y = 1.05; f.x = Math.random(); }
-      ctx.save();
-      ctx.translate(f.x * w, f.y * h); ctx.rotate(f.r);
-      ctx.fillStyle = light ? `rgba(60,50,140,${f.a * .6})` : `rgba(255,255,255,${f.a})`;
-      ctx.fillRect(-f.s / 2, -f.s * .65, f.s, f.s * 1.3);
-      ctx.restore();
-    }
-  }
-  function loop(t) {
-    requestAnimationFrame(loop);
-    if (document.hidden || isViewerOpen() || store.settings?.animations === false) return;
-    draw(t);
-  }
-  addEventListener('resize', () => { resize(); draw(performance.now(), true); });
-  addEventListener('mode:change', () => { refreshColors(); requestAnimationFrame(() => refreshColors()); });
-  resize();
-  return { start: () => requestAnimationFrame(loop), refreshColors };
-})();
 
 // ---------------------------------------------------------------- Suchfeld oben: Sofort-Ergebnisse
 let popIdx = -1;
@@ -311,7 +258,7 @@ async function boot() {
   }
   initControls();
   applySettings();
-  background.start();
+  initAppearance();
   tickClock();
   setInterval(tickClock, 15000);
   initTree();

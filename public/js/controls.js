@@ -221,8 +221,8 @@ function initValidation() {
 // ================================================================ Seitenleiste, Vollbild, Hell/Dunkel
 export function setCollapsed(on) {
   document.documentElement.classList.toggle('side-collapsed', on);
-  setLocal('sidebar.collapsed', on);
-  const b = $('#side-toggle');
+  if (!document.documentElement.classList.contains('compact')) setLocal('sidebar.collapsed', on);
+  $('#side-toggle').setAttribute('aria-expanded', String(!on));
   Tip.hide();
   window.dispatchEvent(new CustomEvent('sidebar:change', { detail: on }));
 }
@@ -259,8 +259,6 @@ export function applyMode() {
   window.dispatchEvent(new CustomEvent('mode:change', { detail: mode }));
 }
 export async function setMode(mode) {
-  store.settings.mode = mode;
-  applyMode();
   try { await saveSettings({ mode }); } catch (e) { toast(e.message, 'error'); }
 }
 export const toggleMode = () => setMode(effectiveMode() === 'light' ? 'dark' : 'light');
@@ -353,7 +351,26 @@ export function initControls() {
   document.addEventListener('scroll', (e) => { if (!Controls.menuEl?.contains(e.target)) Controls.close(); }, true);
   window.addEventListener('resize', () => Controls.close());
 
-  setCollapsed(local('sidebar.collapsed', false));
+  const root = document.documentElement;
+  // Die logische Fensterbreite ändert sich auch beim Zoomen.
+  function fitSidebar(width) {
+    const compact = width <= 980;
+    root.classList.toggle('compact', compact);
+    setCollapsed(compact || local('sidebar.collapsed', false));
+  }
+  const shell = $('.shell');
+  fitSidebar(shell.clientWidth);
+  new ResizeObserver(([entry]) => {
+    const width = entry.contentRect.width;
+    if ((width <= 980) !== root.classList.contains('compact')) fitSidebar(width);
+  }).observe(shell);
+  const closeDrawer = () => {
+    if (root.classList.contains('compact') && !isCollapsed()) setCollapsed(true);
+  };
+  document.addEventListener('pointerdown', e => {
+    if (!e.target.closest('.sidebar')) closeDrawer();
+  });
+  window.addEventListener('hashchange', closeDrawer);
   $('#side-toggle').addEventListener('click', () => setCollapsed(!isCollapsed()));
   $('#full-btn').addEventListener('click', toggleFullscreen);
   $('#mode-btn').addEventListener('click', toggleMode);

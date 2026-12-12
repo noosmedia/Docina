@@ -4,20 +4,38 @@ import { store, local, setLocal } from './store.js';
 
 export const COLORS = ['violet', 'indigo', 'blue', 'cyan', 'emerald', 'lime', 'amber', 'orange', 'rose', 'pink', 'slate'];
 
+// Die Baumansicht und die Übersicht verwenden dieselbe sortierte Ordnerstruktur.
+const byId = new Map(), byParent = new Map(), totals = new Map();
+const sortNames = new Intl.Collator('de', { numeric: true });
+
 export async function loadFolders() {
   store.folders = await api('/api/folders');
+  byId.clear();
+  byParent.clear();
+  totals.clear();
+  for (const folder of store.folders) {
+    byId.set(folder.id, folder);
+    const parent = folder.parentId || null;
+    if (!byParent.has(parent)) byParent.set(parent, []);
+    byParent.get(parent).push(folder);
+  }
+  for (const list of byParent.values()) list.sort((a, b) => sortNames.compare(a.name, b.name));
   return store.folders;
 }
 export async function loadTags() {
   store.tags = await api('/api/tags');
   return store.tags;
 }
-export const folderById = (id) => store.folders.find((f) => f.id === id);
-export const childrenOf = (id) => store.folders.filter((f) => (f.parentId || null) === (id || null)).sort((a, b) => a.name.localeCompare(b.name, 'de', { numeric: true }));
+export const folderById = id => byId.get(id);
+export const childrenOf = id => byParent.get(id || null) || [];
 export function deepCount(id) {
+  if (totals.has(id)) return totals.get(id);
   const f = folderById(id);
   if (!f) return 0;
-  return f.count + childrenOf(id).reduce((s, c) => s + deepCount(c.id), 0);
+  totals.set(id, 0);
+  const count = childrenOf(id).reduce((sum, child) => sum + deepCount(child.id), f.count);
+  totals.set(id, count);
+  return count;
 }
 export function pathOf(id) {
   const out = [];
