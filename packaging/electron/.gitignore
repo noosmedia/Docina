@@ -1,0 +1,6 @@
+node_modules/
+dist/
+app-src/
+tools/
+npm-dl/
+.mamba/

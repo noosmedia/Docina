@@ -6,6 +6,7 @@ import os from 'node:os';
 import crypto from 'node:crypto';
 import { spawn, execFileSync } from 'node:child_process';
 import { EventEmitter } from 'node:events';
+import { pathToFileURL } from 'node:url';
 import { db, newId, getSettings, getDoc, setPages, reindexMeta } from './db.js';
 import { FILES, ORIGINALS, THUMBS, TMP, CACHE } from './paths.js';
 
@@ -39,12 +40,33 @@ export function ignoredName(name) {
 }
 
 // ---------------------------------------------------------------- Werkzeuge
+// Programm im Suchpfad finden (Windows, macOS, Linux; ohne Shell)
+const IS_WIN = process.platform === 'win32';
 function which(cmd) {
-  try { return execFileSync('bash', ['-lc', `command -v ${cmd}`], { encoding: 'utf8' }).trim() || null; } catch { return null; }
+  const exts = IS_WIN ? ['', ...(process.env.PATHEXT || '.EXE;.CMD;.BAT').toLowerCase().split(';')] : [''];
+  const key = Object.keys(process.env).find((k) => k.toUpperCase() === 'PATH') || 'PATH';
+  for (const dir of (process.env[key] || '').split(path.delimiter)) {
+    if (!dir) continue;
+    for (const ext of exts) {
+      const f = path.join(dir, cmd + ext);
+      try { if (fs.statSync(f).isFile()) { if (!IS_WIN) fs.accessSync(f, fs.constants.X_OK); return f; } } catch { /* weiter */ }
+    }
+  }
+  return null;
 }
+const firstFile = (list) => list.find((f) => { try { return fs.statSync(f).isFile(); } catch { return false; } }) || null;
+// mitgelieferte Werkzeuge (Windows-, macOS- und AppImage-Fassung): eigenes Python mit OCRmyPDF
+const PY = process.env.DOCINA_PYTHON && fs.existsSync(process.env.DOCINA_PYTHON) ? process.env.DOCINA_PYTHON : null;
+const PF = process.env.ProgramFiles || 'C:\\Program Files', PF86 = process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)';
 export const tools = {
-  ocrmypdf: which('ocrmypdf'), tesseract: which('tesseract'), soffice: which('soffice'),
-  pdftotext: which('pdftotext'), pdftoppm: which('pdftoppm'), pdfinfo: which('pdfinfo'), python3: which('python3'),
+  ocrmypdf: PY || which('ocrmypdf'),
+  ocrmypdfPre: PY ? ['-m', 'ocrmypdf'] : [], // Aufruf als „python -m ocrmypdf“
+  tesseract: which('tesseract'),
+  soffice: which('soffice') || which('libreoffice') || firstFile(IS_WIN
+    ? [path.join(PF, 'LibreOffice', 'program', 'soffice.exe'), path.join(PF86, 'LibreOffice', 'program', 'soffice.exe')]
+    : process.platform === 'darwin' ? ['/Applications/LibreOffice.app/Contents/MacOS/soffice'] : []),
+  pdftotext: which('pdftotext'), pdftoppm: which('pdftoppm'), pdfinfo: which('pdfinfo'),
+  python3: PY || which('python3') || (IS_WIN ? which('python') : null),
   langs: [],
 };
 try {
@@ -266,11 +288,11 @@ async function ocr(input, output, s, isImage) {
   if (s.ocrPsm && s.ocrPsm !== 'auto') args.push('--tesseract-pagesegmode', String(s.ocrPsm));
   if (isImage) args.push('--image-dpi', '300');
   args.push(input, output);
-  let r = await run(tools.ocrmypdf, args);
+  let r = await run(tools.ocrmypdf, [...tools.ocrmypdfPre, ...args]);
   // PDF/A gescheitert → normales PDF versuchen
   if (r.code !== 0 && !(r.code === 10 && fs.existsSync(output)) && s.pdfa) {
     const i = args.indexOf('pdfa'); args[i] = 'pdf';
-    r = await run(tools.ocrmypdf, args);
+    r = await run(tools.ocrmypdf, [...tools.ocrmypdfPre, ...args]);
   }
   if (r.code === 0 || (r.code === 10 && fs.existsSync(output))) return { ok: true };
   const msg = r.code === 8 ? 'Das PDF ist verschlüsselt oder passwortgeschützt – Texterkennung nicht möglich.'
@@ -281,7 +303,7 @@ async function ocr(input, output, s, isImage) {
 
 async function officeToPdf(src, work) {
   if (!tools.soffice) return null;
-  const profile = 'file://' + path.join(CACHE, 'lo-profile');
+  const profile = pathToFileURL(path.join(CACHE, 'lo-profile')).href;
   const r = await run(tools.soffice, [`-env:UserInstallation=${profile}`, '--headless', '--norestore', '--convert-to', 'pdf', '--outdir', work, src], { timeout: 5 * 60 * 1000 });
   const out = path.join(work, path.basename(src, path.extname(src)) + '.pdf');
   return r.code === 0 && fs.existsSync(out) ? out : null;

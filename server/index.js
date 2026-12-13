@@ -15,6 +15,14 @@ import { bus, addFile, tools, resumeQueue, queueState, reprocess, kindOf, extOf,
 import { search, findInDoc } from './search.js';
 import { writeZip } from './zip.js';
 
+const IS_WIN = process.platform === 'win32';
+const IS_MAC = process.platform === 'darwin';
+// Datei oder Ordner mit dem Standardprogramm des Systems öffnen (Windows, macOS, Linux)
+function openPath(p) {
+  const [cmd, args] = IS_WIN ? ['explorer.exe', [p]] : IS_MAC ? ['open', [p]] : ['xdg-open', [p]];
+  spawn(cmd, args, { detached: true, stdio: 'ignore' }).on('error', () => {}).unref();
+}
+
 const HOST = '127.0.0.1';
 const PUBLIC = path.join(ROOT, 'public');
 const NM = path.join(ROOT, 'node_modules');
@@ -341,7 +349,7 @@ route('POST', '/api/documents/:id/open', async (req, res, q, p) => {
   await fsp.mkdir(dir, { recursive: true });
   const dest = path.join(dir, safeName(d.title) + path.extname(src));
   await fsp.copyFile(src, dest);
-  spawn('xdg-open', [dest], { detached: true, stdio: 'ignore' }).unref();
+  openPath(dest);
   sendJson(res, { ok: true });
 });
 route('DELETE', '/api/documents/:id', (req, res, q, p) => {
@@ -573,7 +581,7 @@ route('POST', '/api/reveal', async (req, res) => {
   const b = await readJson(req);
   const p = path.resolve(expandHome(b.path || HOME));
   const dir = fs.existsSync(p) && fs.statSync(p).isDirectory() ? p : path.dirname(p);
-  spawn('xdg-open', [dir], { detached: true, stdio: 'ignore' }).unref();
+  openPath(dir);
   sendJson(res, { ok: true });
 });
 
@@ -585,10 +593,12 @@ route('GET', '/api/fs', async (req, res, q) => {
     const dirs = entries.filter((e) => e.isDirectory() && !e.name.startsWith('.')).map((e) => e.name).sort((a, b) => a.localeCompare(b, 'de'));
     const files = q.get('files') ? entries.filter((e) => e.isFile() && !ignoredName(e.name)).map((e) => ({ name: e.name, kind: kindOf(extOf(e.name)) })).sort((a, b) => a.name.localeCompare(b.name, 'de')) : undefined;
     const uid = os.userInfo().uid;
-    const cands = [HOME, path.join(HOME, 'Dokumente'), path.join(HOME, 'Documents'), path.join(HOME, 'Downloads'), path.join(HOME, 'Schreibtisch'), path.join(HOME, 'Desktop'), path.join(HOME, 'Bilder'), '/media/' + os.userInfo().username, '/mnt'];
+    const cands = [HOME, path.join(HOME, 'Dokumente'), path.join(HOME, 'Documents'), path.join(HOME, 'Downloads'), path.join(HOME, 'Schreibtisch'), path.join(HOME, 'Desktop'), path.join(HOME, 'Bilder'),
+      // Laufwerke je System: Windows C:\\, D:\\ …, macOS /Volumes, Linux /media und /mnt
+      ...(IS_WIN ? 'CDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map((l) => l + ':\\') : IS_MAC ? ['/Volumes'] : ['/media/' + os.userInfo().username, '/mnt'])];
     const places = cands.filter((p) => fs.existsSync(p));
     let network = [];
-    try { network = fs.readdirSync(`/run/user/${uid}/gvfs`).map((n) => ({ name: n.replace(/^smb-share:server=/, '').replace(/,share=/, ' / '), path: `/run/user/${uid}/gvfs/${n}` })); } catch { /* keine */ }
+    if (!IS_WIN && !IS_MAC) try { network = fs.readdirSync(`/run/user/${uid}/gvfs`).map((n) => ({ name: n.replace(/^smb-share:server=/, '').replace(/,share=/, ' / '), path: `/run/user/${uid}/gvfs/${n}` })); } catch { /* keine */ }
     sendJson(res, { path: dir, parent: path.dirname(dir) !== dir ? path.dirname(dir) : null, dirs, files, places, network });
   } catch (e) { fail(res, 400, 'Ordner nicht lesbar: ' + e.message); }
 });
