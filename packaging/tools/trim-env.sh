@@ -24,5 +24,7 @@ for py in lib/python3.* Lib; do
   find "$py" -type d \( -name tests -o -name test \) -path '*site-packages*' -prune -exec rm -rf {} + 2>/dev/null || true
 done
 find . -type d -name __pycache__ -prune -exec rm -rf {} + 2>/dev/null || true
+# Testdateien fremder Pakete (enthalten öffentliche Beispiel-Schlüssel, die Prüfprogramme melden)
+rm -rf etc/conda/test-files Library/etc/conda/test-files 2>/dev/null || true
 rm -rf conda-meta pkgs lib/libtcl* lib/libtk* lib/tcl* lib/tk* Library/lib/tcl* Library/lib/tk* 2>/dev/null || true
 echo "Umgebung gekürzt: $(du -sh . | cut -f1)"

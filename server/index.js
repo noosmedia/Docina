@@ -118,7 +118,7 @@ function emitFolders() { bus.emit('folders', {}); }
 // ---------------------------------------------------------------- Zustand & Einstellungen
 route('GET', '/api/state', (req, res) => {
   sendJson(res, {
-    settings: getSettings(), version: '1.0.0',
+    settings: getSettings(), version: '1.0.1',
     tools: { ocrmypdf: !!tools.ocrmypdf, tesseract: !!tools.tesseract, soffice: !!tools.soffice, pdftotext: !!tools.pdftotext, langs: tools.langs },
     user: os.userInfo().username, queue: queueState(), lib: LIB,
   });

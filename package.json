@@ -1,6 +1,6 @@
 {
   "name": "docina",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Docina – deine Dokumentenzentrale mit Texterkennung, Ordnern und Volltextsuche",
   "license": "MIT",
   "private": true,
