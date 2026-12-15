@@ -2,9 +2,36 @@
 
 # Docina
 
-Deine Dokumentenzentrale: Dokumente **importieren, per Texterkennung (OCR) durchsuchbar machen, in Ordnern ablegen, wiederfinden und ansehen** – in einer bunten, animierten Oberfläche im Stil von Medina und Cleana.
+Deine Dokumentenzentrale: Dokumente **importieren, per Texterkennung (OCR) durchsuchbar machen, in Ordnern ablegen, wiederfinden und ansehen** – in einer bunten, animierten Oberfläche im Stil von Medina und Cleana. Für Linux, Windows und macOS.
 
-## Starten
+![Docina im Rundgang: Übersicht, Dokumente, Ordner, Suche, Betrachter mit markierten Treffern und alle Farbwelten](docs/bilder/docina-rundgang.gif)
+
+## Bilder
+
+Alle Bilder zeigen erfundene Beispieldaten.
+
+| | |
+|---|---|
+| ![Übersicht in Aurora, dunkel](docs/bilder/uebersicht-aurora-dunkel.png)<br>Übersicht – Aurora, dunkel | ![Alle Dokumente in Iris, hell](docs/bilder/dokumente-iris-hell.png)<br>Alle Dokumente – Iris, hell |
+| ![Volltextsuche in Ozean, dunkel](docs/bilder/suche-ozean-dunkel.png)<br>Volltextsuche mit markierten Treffern – Ozean, dunkel | ![Betrachter in Sonnenuntergang, hell](docs/bilder/betrachter-sonnenuntergang-hell.png)<br>Betrachter: Suchtreffer im eingescannten Brief markiert – Sonnenuntergang, hell |
+| ![Schlagwort in Wald, dunkel](docs/bilder/schlagwort-wald-dunkel.png)<br>Schlagwort „Wichtig“ – Wald, dunkel | ![Übersicht in Klassisch, hell](docs/bilder/uebersicht-klassisch-hell.png)<br>Übersicht – Klassisch, hell |
+
+## Herunterladen
+
+Die fertigen Programmdateien liegen bei den [Releases](https://github.com/noosmedia/Docina/releases/latest):
+
+| System | Datei | Installation |
+|---|---|---|
+| **Windows** | `Docina-…-win-x64.exe` | Ausführen und dem Einrichtungsassistenten folgen. Windows warnt eventuell, weil das Programm nicht kostenpflichtig zertifiziert ist: „Weitere Informationen“ → „Trotzdem ausführen“. |
+| **macOS** (Apple-Chip, M1 und neuer) | `Docina-…-mac-arm64.dmg` | Öffnen und Docina in den Programme-Ordner ziehen. Beim ersten Start: Rechtsklick auf Docina, dann „Öffnen“ (die App ist nicht bei Apple signiert). Meldet macOS „beschädigt“, im Terminal einmal `xattr -cr /Applications/Docina.app` ausführen. |
+| **macOS** (Intel) | `Docina-…-mac-x64.dmg` | wie oben |
+| **Linux** (Debian, Ubuntu, Mint) | `docina_…_amd64.deb` | `sudo apt install ./docina_…_amd64.deb` |
+| **Linux** (alle anderen) | `Docina-…-linux-x86_64.AppImage` | `chmod +x Docina-…-linux-x86_64.AppImage` und starten |
+
+Windows, macOS und AppImage bringen die Texterkennung (OCRmyPDF, Tesseract mit Deutsch und Englisch) selbst mit. Das .deb-Paket installiert sie über die Paketverwaltung nach.
+Für Word-, Excel- und OpenOffice-Dateien muss zusätzlich LibreOffice installiert sein.
+
+## Selbst bauen (Linux, aus dem Quellcode)
 
 ```bash
 npm install                # einmalig
@@ -52,3 +79,7 @@ im Dokument: `Enter`/`F3` nächster Treffer, `Umschalt+Enter` vorheriger, `+`/`�
 - Fenster: `~/.config/docina/window.json`
 
 Benötigt: Node.js ≥ 22.13 (eingebautes SQLite), `ocrmypdf`, `tesseract-ocr` mit `tesseract-ocr-deu`, `poppler-utils`, LibreOffice (für Office-Dateien), Python 3 mit GTK/WebKit2 4.1 und Pillow.
+
+## Lizenz
+
+[MIT](LICENSE) – frei nutzbar, veränderbar und weitergebbar.

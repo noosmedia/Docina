@@ -2,6 +2,7 @@
   "name": "docina",
   "version": "1.0.0",
   "description": "Docina – deine Dokumentenzentrale mit Texterkennung, Ordnern und Volltextsuche",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "main": "server/index.js",

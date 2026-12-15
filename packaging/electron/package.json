@@ -3,6 +3,7 @@
   "productName": "Docina",
   "version": "1.0.0",
   "description": "Docina – Dokumentenzentrale mit Texterkennung, Ordnern und Volltextsuche",
+  "license": "MIT",
   "author": "noosmedia",
   "homepage": "https://github.com/noosmedia/Docina",
   "private": true,
